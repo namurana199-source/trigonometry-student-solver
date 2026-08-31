@@ -1,1 +1,891 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Trigonometry Student Solver</title>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f5f8;
+    color:#222;
+}
+
+header{
+    background:#2563eb;
+    color:white;
+    text-align:center;
+    padding:25px 15px;
+}
+
+header h1{
+    margin:0 0 8px;
+    font-size:27px;
+}
+
+header p{
+    margin:0;
+}
+
+.container{
+    max-width:650px;
+    margin:20px auto;
+    padding:0 15px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+input,select{
+    width:100%;
+    padding:13px;
+    margin-top:8px;
+    border:1px solid #ccc;
+    border-radius:9px;
+    font-size:16px;
+}
+
+label{
+    display:block;
+    margin-top:12px;
+    font-weight:bold;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:13px;
+    border:0;
+    border-radius:9px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.primary{
+    background:#2563eb;
+    color:white;
+}
+
+.secondary{
+    background:#e5e7eb;
+    color:#222;
+}
+
+.premium{
+    background:#f59e0b;
+    color:white;
+}
+
+.logout{
+    background:#ef4444;
+    color:white;
+}
+
+.counter{
+    text-align:center;
+}
+
+.counter strong{
+    display:block;
+    margin-top:8px;
+    font-size:32px;
+    color:#2563eb;
+}
+
+.result{
+    margin-top:18px;
+    padding:16px;
+    background:#eff6ff;
+    border-radius:10px;
+    font-size:19px;
+}
+
+.ad{
+    background:#e5e7eb;
+    color:#666;
+    text-align:center;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:18px;
+}
+
+.hidden{
+    display:none !important;
+}
+
+.small{
+    font-size:13px;
+    color:#666;
+    line-height:1.5;
+}
+
+.success{
+    color:#15803d;
+    font-weight:bold;
+}
+
+.error{
+    color:#dc2626;
+    font-weight:bold;
+}
+
+.badge{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:20px;
+    background:#e0e7ff;
+    color:#1d4ed8;
+    font-size:13px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🧮 Trigonometry Student Solver</h1>
+    <p>Easy Trigonometry Calculator</p>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+
+<div id="authCard" class="card">
+
+    <h2>Login / Register</h2>
+
+    <input
+        id="email"
+        type="email"
+        placeholder="Email"
+    >
+
+    <input
+        id="password"
+        type="password"
+        placeholder="Password"
+    >
+
+    <button class="primary" onclick="login()">
+        Login
+    </button>
+
+    <button class="secondary" onclick="register()">
+        Create Account
+    </button>
+
+    <p id="authMessage" class="small"></p>
+
+</div>
+
+
+<!-- APP -->
+
+<div id="app" class="hidden">
+
+    <!-- USER -->
+
+    <div class="card">
+
+        <div class="small">
+            Logged in as:
+        </div>
+
+        <strong id="userEmail"></strong>
+
+        <button class="logout" onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+
+    <!-- COUNTER -->
+
+    <div class="card counter">
+
+        <span id="planBadge" class="badge">
+            Free Plan
+        </span>
+
+        <h3>
+            Available Calculations
+        </h3>
+
+        <strong id="remaining">
+            0
+        </strong>
+
+        <p id="planText">
+            Free calculations remaining
+        </p>
+
+    </div>
+
+
+    <!-- AD -->
+
+    <div id="adBox" class="ad">
+        Advertisement
+    </div>
+
+
+    <!-- CALCULATOR -->
+
+    <div class="card">
+
+        <h2>Calculator</h2>
+
+        <label>Function</label>
+
+        <select id="function">
+
+            <option value="sin">sin</option>
+            <option value="cos">cos</option>
+            <option value="tan">tan</option>
+            <option value="cot">cot</option>
+            <option value="sec">sec</option>
+            <option value="cosec">cosec</option>
+
+        </select>
+
+
+        <label>Angle (Degree)</label>
+
+        <input
+            id="angle"
+            type="number"
+            placeholder="Example: 30"
+        >
+
+
+        <button
+            class="primary"
+            onclick="calculate()"
+        >
+            Calculate
+        </button>
+
+
+        <div
+            id="result"
+            class="result hidden"
+        ></div>
+
+    </div>
+
+
+    <!-- PREMIUM -->
+
+    <div class="card">
+
+        <h2>⭐ Premium Plan</h2>
+
+        <h1>₹50</h1>
+
+        <ul>
+            <li>100 Premium calculations</li>
+            <li>🚫 No Ads</li>
+            <li>🔐 Credits database में save</li>
+            <li>📱 Mobile friendly</li>
+            <li>🔄 फिर से 100 calculations खरीद सकते हैं</li>
+        </ul>
+
+        <button
+            class="premium"
+            onclick="buyPremium()"
+        >
+            ₹50 में 100 Calculations लें
+        </button>
+
+        <p class="small">
+            Payment Razorpay Checkout के जरिए होगा।
+        </p>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let currentUser = null;
+
+
+/* =========================
+   MESSAGE
+========================= */
+
+function showAuthMessage(text,isError=false){
+
+    const box =
+        document.getElementById("authMessage");
+
+    box.innerText = text;
+
+    box.className =
+        isError
+        ? "small error"
+        : "small success";
+}
+
+
+/* =========================
+   REGISTER
+========================= */
+
+async function register(){
+
+    const email =
+        document.getElementById("email")
+        .value.trim();
+
+    const password =
+        document.getElementById("password")
+        .value;
+
+    if(!email || !password){
+
+        showAuthMessage(
+            "Email और password डालें।",
+            true
+        );
+
+        return;
+    }
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/register",
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            email,
+                            password
+                        })
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if(data.success){
+
+            currentUser =
+                data.user;
+
+            showApp();
+
+        }else{
+
+            showAuthMessage(
+                data.message,
+                true
+            );
+        }
+
+    }catch(error){
+
+        console.error(error);
+
+        showAuthMessage(
+            "Server से connection नहीं हुआ।",
+            true
+        );
+    }
+}
+
+
+/* =========================
+   LOGIN
+========================= */
+
+async function login(){
+
+    const email =
+        document.getElementById("email")
+        .value.trim();
+
+    const password =
+        document.getElementById("password")
+        .value;
+
+    if(!email || !password){
+
+        showAuthMessage(
+            "Email और password डालें।",
+            true
+        );
+
+        return;
+    }
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/login",
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            email,
+                            password
+                        })
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if(data.success){
+
+            currentUser =
+                data.user;
+
+            showApp();
+
+        }else{
+
+            showAuthMessage(
+                data.message,
+                true
+            );
+        }
+
+    }catch(error){
+
+        console.error(error);
+
+        showAuthMessage(
+            "Server से connection नहीं हुआ।",
+            true
+        );
+    }
+}
+
+
+/* =========================
+   CHECK LOGIN
+========================= */
+
+async function checkLogin(){
+
+    try{
+
+        const response =
+            await fetch("/api/me");
+
+        if(!response.ok)
+            return;
+
+        const data =
+            await response.json();
+
+        if(data.success){
+
+            currentUser =
+                data.user;
+
+            showApp();
+        }
+
+    }catch(error){
+
+        console.log(
+            "Not logged in"
+        );
+    }
+}
+
+
+/* =========================
+   SHOW APP
+========================= */
+
+function showApp(){
+
+    document
+        .getElementById("authCard")
+        .classList
+        .add("hidden");
+
+    document
+        .getElementById("app")
+        .classList
+        .remove("hidden");
+
+    updateUI();
+}
+
+
+/* =========================
+   UPDATE UI
+========================= */
+
+function updateUI(){
+
+    if(!currentUser)
+        return;
+
+    document
+        .getElementById("userEmail")
+        .innerText =
+            currentUser.email;
+
+    const premium =
+        Number(
+            currentUser.premium_calculations
+        );
+
+    const free =
+        Number(
+            currentUser.free_calculations
+        );
+
+    if(premium > 0){
+
+        document
+            .getElementById("remaining")
+            .innerText = premium;
+
+        document
+            .getElementById("planText")
+            .innerText =
+                "Premium calculations remaining";
+
+        document
+            .getElementById("planBadge")
+            .innerText =
+                "⭐ Premium";
+
+        document
+            .getElementById("adBox")
+            .classList
+            .add("hidden");
+
+    }else{
+
+        document
+            .getElementById("remaining")
+            .innerText = free;
+
+        document
+            .getElementById("planText")
+            .innerText =
+                "Free calculations remaining";
+
+        document
+            .getElementById("planBadge")
+            .innerText =
+                "Free Plan";
+
+        document
+            .getElementById("adBox")
+            .classList
+            .remove("hidden");
+    }
+}
+
+
+/* =========================
+   CALCULATE
+========================= */
+
+async function calculate(){
+
+    const angle =
+        document
+            .getElementById("angle")
+            .value;
+
+    const func =
+        document
+            .getElementById("function")
+            .value;
+
+    if(angle === ""){
+
+        alert(
+            "कृपया angle डालें।"
+        );
+
+        return;
+    }
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/calculate",
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            function:func,
+
+                            angle:Number(angle)
+                        })
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if(!data.success){
+
+            if(response.status === 402){
+
+                alert(
+                    "आपकी calculations समाप्त हो गई हैं।\n\n" +
+                    "₹50 में 100 calculations + No Ads लें।"
+                );
+
+            }else{
+
+                alert(
+                    data.message
+                );
+            }
+
+            return;
+        }
+
+        currentUser =
+            data.user;
+
+        const result =
+            document
+                .getElementById("result");
+
+        if(data.result === null){
+
+            result.innerHTML =
+                "<b>Result undefined</b>";
+
+        }else{
+
+            result.innerHTML =
+                "<b>" +
+                func +
+                "(" +
+                angle +
+                "°)</b> = " +
+                data.result;
+        }
+
+        result
+            .classList
+            .remove("hidden");
+
+        updateUI();
+
+    }catch(error){
+
+        console.error(error);
+
+        alert(
+            "Server से connection नहीं हुआ।"
+        );
+    }
+}
+
+
+/* =========================
+   PREMIUM PAYMENT
+========================= */
+
+async function buyPremium(){
+
+    try{
+
+        const response =
+            await fetch(
+                "/api/create-order",
+                {
+                    method:"POST"
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if(!data.success){
+
+            alert(
+                data.message ||
+                "Payment order create नहीं हुआ।"
+            );
+
+            return;
+        }
+
+
+        const options = {
+
+            key:data.keyId,
+
+            amount:data.amount,
+
+            currency:data.currency,
+
+            name:
+                "Trigonometry Student Solver",
+
+            description:
+                "100 Calculations + No Ads",
+
+            order_id:
+                data.orderId,
+
+            handler:
+                async function(payment){
+
+                    const verifyResponse =
+                        await fetch(
+                            "/api/verify-payment",
+                            {
+                                method:"POST",
+
+                                headers:{
+                                    "Content-Type":
+                                    "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify(
+                                        payment
+                                    )
+                            }
+                        );
+
+                    const result =
+                        await verifyResponse
+                        .json();
+
+                    if(result.success){
+
+                        currentUser =
+                            result.user;
+
+                        updateUI();
+
+                        alert(
+                            "🎉 Premium Activated!\n\n" +
+                            "100 calculations + No Ads added."
+                        );
+
+                    }else{
+
+                        alert(
+                            result.message ||
+                            "Payment verification failed."
+                        );
+                    }
+                },
+
+            theme:{
+                color:"#2563eb"
+            }
+        };
+
+
+        const checkout =
+            new Razorpay(options);
+
+
+        checkout.on(
+            "payment.failed",
+            function(){
+
+                alert(
+                    "Payment failed. कृपया दोबारा कोशिश करें।"
+                );
+            }
+        );
+
+
+        checkout.open();
+
+    }catch(error){
+
+        console.error(error);
+
+        alert(
+            "Payment system unavailable."
+        );
+    }
+}
+
+
+/* =========================
+   LOGOUT
+========================= */
+
+async function logout(){
+
+    try{
+
+        await fetch(
+            "/api/logout",
+            {
+                method:"POST"
+            }
+        );
+
+    }finally{
+
+        location.reload();
+    }
+}
+
+
+/* =========================
+   START
+========================= */
+
+checkLogin();
+
+</script>
+
+</body>
+  </html>
