@@ -1,886 +1,1134 @@
 <!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Trigonometry Student Solver</title>
+<html lang="hi">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Trigonometry Student Solver
+</title>
 
 <style>
+
 *{
-    box-sizing:border-box;
+  box-sizing:border-box;
 }
 
 body{
-    margin:0;
-    font-family:Arial,sans-serif;
-    background:#f3f6fa;
-    color:#17202a;
+
+  margin:0;
+
+  font-family:
+    Arial,
+    sans-serif;
+
+  background:#f3f5f8;
+
+  color:#111;
+
 }
 
-header{
-    background:#2563eb;
-    color:white;
-    padding:22px 15px;
-    text-align:center;
+.header{
+
+  background:#173f35;
+
+  color:white;
+
+  padding:20px;
+
+  text-align:center;
+
 }
 
-header h1{
-    margin:0;
-    font-size:26px;
+.header h1{
+
+  margin:0;
+
+  font-size:26px;
+
 }
 
-header p{
-    margin:8px 0 0;
+.header p{
+
+  margin:8px 0 0;
+
+  font-size:15px;
+
 }
 
 .container{
-    max-width:800px;
-    margin:auto;
-    padding:15px;
+
+  width:95%;
+
+  max-width:700px;
+
+  margin:20px auto;
+
 }
 
 .card{
-    background:white;
-    border-radius:15px;
-    padding:18px;
-    margin-bottom:15px;
-    box-shadow:0 3px 12px rgba(0,0,0,.08);
+
+  background:white;
+
+  border-radius:18px;
+
+  padding:22px;
+
+  margin-bottom:18px;
+
+  box-shadow:
+    0 5px 20px
+    rgba(0,0,0,.08);
+
 }
 
 h2{
-    margin-top:0;
-    color:#2563eb;
+
+  margin-top:0;
+
 }
 
 label{
-    display:block;
-    margin-top:12px;
-    font-weight:bold;
+
+  display:block;
+
+  font-weight:bold;
+
+  margin-top:15px;
+
+  margin-bottom:7px;
+
 }
 
-input,select,button{
-    width:100%;
-    padding:13px;
-    margin-top:6px;
-    border-radius:9px;
-    border:1px solid #cbd5e1;
-    font-size:16px;
+input,
+select{
+
+  width:100%;
+
+  padding:14px;
+
+  border:1px solid #ccc;
+
+  border-radius:10px;
+
+  font-size:16px;
+
+  background:white;
+
 }
 
 button{
-    background:#2563eb;
-    color:white;
-    border:none;
-    font-weight:bold;
-    margin-top:18px;
+
+  width:100%;
+
+  padding:14px;
+
+  margin-top:18px;
+
+  border:0;
+
+  border-radius:10px;
+
+  background:#176b52;
+
+  color:white;
+
+  font-size:17px;
+
+  font-weight:bold;
+
 }
 
 button:active{
-    transform:scale(.98);
+
+  transform:scale(.98);
+
 }
 
-.formula{
-    background:#eef4ff;
-    padding:12px;
-    border-radius:10px;
-    margin:8px 0;
-    font-size:18px;
+.logout{
+
+  background:#b3261e;
+
+  margin-top:10px;
+
 }
 
-.step{
-    background:#f8fafc;
-    border-left:4px solid #2563eb;
-    padding:12px;
-    margin:10px 0;
-    border-radius:7px;
-}
+.hidden{
 
-.answer{
-    background:#dcfce7;
-    border-left:5px solid #16a34a;
-    padding:15px;
-    margin-top:15px;
-    border-radius:8px;
-    font-size:18px;
+  display:none !important;
+
 }
 
 .error{
-    background:#fee2e2;
-    border-left:5px solid #dc2626;
-    padding:15px;
-    margin-top:15px;
-    border-radius:8px;
+
+  background:#ffe8e6;
+
+  color:#a50000;
+
+  padding:12px;
+
+  border-radius:10px;
+
+  margin-top:15px;
+
+}
+
+.success{
+
+  background:#e4f7e9;
+
+  color:#176b35;
+
+  padding:12px;
+
+  border-radius:10px;
+
+  margin-top:15px;
+
+}
+
+.formula{
+
+  background:#f1f5f2;
+
+  padding:16px;
+
+  border-radius:12px;
+
+  margin-top:15px;
+
+  font-size:17px;
+
+  line-height:1.8;
+
+}
+
+.solution{
+
+  background:#fffdf2;
+
+  border-left:
+    5px solid #176b52;
+
+  padding:17px;
+
+  border-radius:10px;
+
+  margin-top:15px;
+
+  line-height:1.8;
+
+  white-space:pre-wrap;
+
+  overflow-wrap:break-word;
+
+}
+
+.answer{
+
+  font-size:23px;
+
+  font-weight:bold;
+
+  text-align:center;
+
+  margin-top:15px;
+
+  padding:18px;
+
+  background:#eaf7ef;
+
+  border-radius:12px;
+
+}
+
+.info{
+
+  font-size:14px;
+
+  color:#555;
+
+  line-height:1.6;
+
+}
+
+.row{
+
+  display:grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap:12px;
+
 }
 
 .small{
-    color:#64748b;
-    font-size:14px;
+
+  font-size:13px;
+
+  color:#666;
+
+  margin-top:7px;
+
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:10px;
+@media(max-width:500px){
+
+  .row{
+
+    grid-template-columns:1fr;
+
+  }
+
+  .card{
+
+    padding:17px;
+
+  }
+
+  .header h1{
+
+    font-size:22px;
+
+  }
+
 }
 
-th,td{
-    border:1px solid #cbd5e1;
-    padding:10px;
-    text-align:center;
-}
-
-th{
-    background:#e5edff;
-}
-
-footer{
-    text-align:center;
-    padding:20px;
-    color:#64748b;
-}
 </style>
+
 </head>
 
 <body>
 
-<header>
-    <h1>📐 Trigonometry Student Solver</h1>
-    <p>पूरा Formula + Calculation + Step-by-Step Solution</p>
-</header>
+
+<!-- ===============================
+     HEADER
+================================ -->
+
+<div class="header">
+
+  <h1>
+    📐 Trigonometry Student Solver
+  </h1>
+
+  <p>
+    Free Step-by-Step Trigonometry Calculator
+  </p>
+
+</div>
+
 
 <div class="container">
 
-<!-- FORMULAS -->
-<div class="card">
-    <h2>📚 Basic Trigonometry Formulas</h2>
 
-    <div class="formula">
-        <b>sin θ = P / H</b>
-    </div>
+<!-- ===============================
+     LOGIN
+================================ -->
 
-    <div class="formula">
-        <b>cos θ = B / H</b>
-    </div>
+<div
+  id="loginCard"
+  class="card"
+>
 
-    <div class="formula">
-        <b>tan θ = P / B</b>
-    </div>
+  <h2>
+    🔐 Student Login
+  </h2>
 
-    <div class="formula">
-        <b>cosec θ = H / P</b>
-    </div>
+  <p class="info">
 
-    <div class="formula">
-        <b>sec θ = H / B</b>
-    </div>
+    Calculator इस्तेमाल करने के लिए
+    पहले Login करें।
 
-    <div class="formula">
-        <b>cot θ = B / P</b>
-    </div>
-
-    <p class="small">
-        P = Perpendicular, B = Base, H = Hypotenuse
-    </p>
-</div>
+  </p>
 
 
-<!-- TRIANGLE CALCULATOR -->
-<div class="card">
+  <label>
+    Username
+  </label>
 
-    <h2>📐 Triangle ABC Calculator</h2>
+  <input
+    id="username"
+    type="text"
+    autocomplete="username"
+    placeholder="Username"
+  >
 
-    <p>
-        यहाँ P, B और H में से उपलब्ध values डालें।
-        कोई एक value खाली छोड़ सकते हैं।
-    </p>
 
-    <label>Base (B)</label>
-    <input id="base" type="number" step="any" placeholder="जैसे 5">
+  <label>
+    Password
+  </label>
 
-    <label>Perpendicular (P)</label>
-    <input id="perpendicular" type="number" step="any" placeholder="जैसे 10">
+  <input
+    id="password"
+    type="password"
+    autocomplete="current-password"
+    placeholder="Password"
+  >
 
-    <label>Hypotenuse (H)</label>
-    <input id="hypotenuse" type="number" step="any" placeholder="जैसे 11.18">
 
-    <button onclick="calculateTriangle()">
-        Calculate Triangle
-    </button>
+  <button onclick="login()">
 
-    <div id="triangleResult"></div>
+    Login
+
+  </button>
+
+
+  <div id="loginMessage"></div>
 
 </div>
 
 
-<!-- RATIO CALCULATOR -->
-<div class="card">
 
-    <h2>🧮 sin / cos / tan Calculator</h2>
+<!-- ===============================
+     CALCULATOR
+================================ -->
 
-    <label>Formula चुनें</label>
+<div
+  id="calculatorCard"
+  class="card hidden"
+>
 
-    <select id="formula">
-        <option value="sin">sin θ = P/H</option>
-        <option value="cos">cos θ = B/H</option>
-        <option value="tan">tan θ = P/B</option>
-        <option value="cosec">cosec θ = H/P</option>
-        <option value="sec">sec θ = H/B</option>
-        <option value="cot">cot θ = B/P</option>
-    </select>
-
-    <label>Numerator / पहली value</label>
-    <input id="v1" type="number" step="any" placeholder="Value">
-
-    <label>Denominator / दूसरी value</label>
-    <input id="v2" type="number" step="any" placeholder="Value">
-
-    <button onclick="calculateRatio()">
-        Calculate
-    </button>
-
-    <div id="ratioResult"></div>
-
-</div>
+  <h2>
+    📐 Trigonometry Calculator
+  </h2>
 
 
-<!-- ANGLE -->
-<div class="card">
+  <div class="success">
 
-    <h2>📐 Angle Calculator</h2>
+    Login successful ✅
 
-    <label>sin / cos / tan</label>
+  </div>
 
-    <select id="angleFormula">
-        <option value="sin">sin θ</option>
-        <option value="cos">cos θ</option>
-        <option value="tan">tan θ</option>
-    </select>
 
-    <label>Ratio Value</label>
+  <button
+    class="logout"
+    onclick="logout()"
+  >
 
-    <input
-        id="angleValue"
+    Logout
+
+  </button>
+
+
+  <!-- FUNCTION -->
+
+  <label>
+    Function
+  </label>
+
+  <select id="functionName">
+
+    <option value="sin">
+      sin
+    </option>
+
+    <option value="cos">
+      cos
+    </option>
+
+    <option value="tan">
+      tan
+    </option>
+
+  </select>
+
+
+  <!-- ANGLE -->
+
+  <label>
+    Angle A (optional)
+  </label>
+
+  <input
+    id="angle"
+    type="number"
+    step="any"
+    placeholder="Example: 30"
+  >
+
+  <div class="small">
+
+    Example: A = 30°
+
+  </div>
+
+
+  <!-- FORMULAS -->
+
+  <div class="formula">
+
+    <b>Triangle ABC में:</b>
+
+    <br><br>
+
+    sin A = P / H
+
+    <br>
+
+    cos A = B / H
+
+    <br>
+
+    tan A = P / B
+
+    <br><br>
+
+    <b>P</b> = Perpendicular
+
+    <br>
+
+    <b>B</b> = Base
+
+    <br>
+
+    <b>H</b> = Hypotenuse
+
+  </div>
+
+
+  <!-- SIDES -->
+
+  <h3>
+    Triangle की Sides
+  </h3>
+
+
+  <div class="row">
+
+
+    <div>
+
+      <label>
+        Base (B)
+      </label>
+
+      <input
+        id="base"
         type="number"
         step="any"
-        placeholder="जैसे 0.5"
-    >
+        placeholder="Example: 5"
+      >
 
-    <button onclick="calculateAngle()">
-        Find Angle θ
-    </button>
+    </div>
 
-    <div id="angleResult"></div>
+
+    <div>
+
+      <label>
+        Perpendicular (P)
+      </label>
+
+      <input
+        id="perpendicular"
+        type="number"
+        step="any"
+        placeholder="Example: 10"
+      >
+
+    </div>
+
+
+  </div>
+
+
+  <label>
+    Hypotenuse (H)
+  </label>
+
+  <input
+    id="hypotenuse"
+    type="number"
+    step="any"
+    placeholder="Example: 15"
+  >
+
+
+  <button onclick="calculate()">
+
+    🧮 Calculate
+
+  </button>
+
+
+  <div id="calcMessage"></div>
+
+  <div id="answer"></div>
+
+  <div id="solution"></div>
 
 </div>
 
 
-<!-- EXAMPLE -->
+
+<!-- ===============================
+     FORMULAS CARD
+================================ -->
+
 <div class="card">
 
-    <h2>📝 Example</h2>
+  <h2>
+    📚 Important Formulas
+  </h2>
 
-    <p>
-        मान लो:
-    </p>
 
-    <div class="formula">
-        B = 5
-    </div>
+  <div class="formula">
 
-    <div class="formula">
-        P = 10
-    </div>
+    <b>sin A</b> = P / H
 
-    <p>
-        अब Hypotenuse:
-    </p>
+    <br>
 
-    <div class="step">
-        H² = B² + P²
-    </div>
+    <b>cos A</b> = B / H
 
-    <div class="step">
-        H² = 5² + 10²
-    </div>
+    <br>
 
-    <div class="step">
-        H² = 25 + 100
-    </div>
+    <b>tan A</b> = P / B
 
-    <div class="step">
-        H² = 125
-    </div>
+  </div>
 
-    <div class="step">
-        H = √125
-    </div>
 
-    <div class="answer">
-        H ≈ 11.18
-    </div>
+  <p class="info">
 
-    <p>
-        इसलिए B=5, P=10, H=15 वाला triangle
-        सही right triangle नहीं है।
-    </p>
+    अगर Base, Perpendicular और
+    Hypotenuse तीनों दिए हैं,
+    तो calculator sin, cos, tan
+    और Angle A भी निकाल सकता है।
+
+  </p>
+
+
+  <p class="info">
+
+    Example:
+
+    B = 5,
+
+    P = 10,
+
+    H = 15
+
+  </p>
 
 </div>
 
 
-<!-- TABLE -->
-<div class="card">
-
-    <h2>📖 Trigonometric Ratios</h2>
-
-    <table>
-        <tr>
-            <th>Ratio</th>
-            <th>Formula</th>
-        </tr>
-
-        <tr>
-            <td>sin θ</td>
-            <td>P/H</td>
-        </tr>
-
-        <tr>
-            <td>cos θ</td>
-            <td>B/H</td>
-        </tr>
-
-        <tr>
-            <td>tan θ</td>
-            <td>P/B</td>
-        </tr>
-
-        <tr>
-            <td>cosec θ</td>
-            <td>H/P</td>
-        </tr>
-
-        <tr>
-            <td>sec θ</td>
-            <td>H/B</td>
-        </tr>
-
-        <tr>
-            <td>cot θ</td>
-            <td>B/P</td>
-        </tr>
-    </table>
-
 </div>
-
-</div>
-
-<footer>
-    Trigonometry Student Solver © 2026
-</footer>
 
 
 <script>
 
-function cleanNumber(num){
-    return Number(num.toFixed(6));
+
+// ==========================================
+// CHECK LOGIN
+// ==========================================
+
+async function checkLogin(){
+
+  try{
+
+    const response =
+      await fetch(
+        "/api/me",
+        {
+          method:"GET",
+
+          credentials:"include",
+
+          cache:"no-store"
+        }
+      );
+
+
+    const data =
+      await response.json();
+
+
+    if(data.loggedIn){
+
+      showCalculator();
+
+    }else{
+
+      showLogin();
+
+    }
+
+  }
+
+  catch(error){
+
+    console.error(error);
+
+    showLogin();
+
+  }
+
 }
 
 
-function calculateTriangle(){
+// ==========================================
+// LOGIN
+// ==========================================
 
-    let B = parseFloat(document.getElementById("base").value);
-    let P = parseFloat(document.getElementById("perpendicular").value);
-    let H = parseFloat(document.getElementById("hypotenuse").value);
+async function login(){
 
-    let result = document.getElementById("triangleResult");
-
-    let count = 0;
-
-    if(!isNaN(B)) count++;
-    if(!isNaN(P)) count++;
-    if(!isNaN(H)) count++;
-
-    if(count < 2){
-
-        result.innerHTML = `
-        <div class="error">
-        कम से कम <b>2 values</b> डालें।
-        <br><br>
-        उदाहरण: B और P
-        </div>
-        `;
-
-        return;
-    }
+  const user =
+    document
+      .getElementById("username")
+      .value
+      .trim();
 
 
-    if(B <= 0 || P <= 0 || H <= 0){
-
-        result.innerHTML = `
-        <div class="error">
-        सभी values 0 से बड़ी होनी चाहिए।
-        </div>
-        `;
-
-        return;
-    }
+  const pass =
+    document
+      .getElementById("password")
+      .value;
 
 
-    let steps = "";
-    let valid = true;
+  const message =
+    document
+      .getElementById("loginMessage");
 
 
-    // B and P given
-    if(!isNaN(B) && !isNaN(P) && isNaN(H)){
+  if(!user || !pass){
 
-        H = Math.sqrt(B*B + P*P);
+    message.innerHTML =
+      `
+      <div class="error">
 
-        steps += `
-        <div class="step">
-        <b>Step 1:</b> Pythagoras theorem
-        <br><br>
-        H² = B² + P²
-        </div>
+        Username और Password डालें।
 
-        <div class="step">
-        <b>Step 2:</b>
-        <br>
-        H² = ${B}² + ${P}²
-        <br>
-        H² = ${B*B} + ${P*P}
-        <br>
-        H² = ${B*B + P*P}
-        </div>
+      </div>
+      `;
 
-        <div class="step">
-        <b>Step 3:</b>
-        <br>
-        H = √${B*B + P*P}
-        </div>
-        `;
-    }
+    return;
+
+  }
 
 
-    // B and H given
-    else if(!isNaN(B) && !isNaN(H) && isNaN(P)){
+  message.innerHTML =
+    `
+    <div class="success">
 
-        if(H <= B){
-            valid = false;
-        }else{
+      Login हो रहा है...
 
-            P = Math.sqrt(H*H - B*B);
+    </div>
+    `;
 
-            steps += `
-            <div class="step">
-            <b>Step 1:</b>
-            <br>
-            P² = H² - B²
-            </div>
 
-            <div class="step">
-            <b>Step 2:</b>
-            <br>
-            P² = ${H}² - ${B}²
-            <br>
-            P² = ${H*H} - ${B*B}
-            <br>
-            P² = ${H*H-B*B}
-            </div>
+  try{
 
-            <div class="step">
-            <b>Step 3:</b>
-            <br>
-            P = √${cleanNumber(H*H-B*B)}
-            </div>
-            `;
+    const response =
+      await fetch(
+        "/api/login",
+        {
+
+          method:"POST",
+
+          credentials:"include",
+
+          headers:{
+            "Content-Type":
+              "application/json"
+          },
+
+          body:JSON.stringify({
+
+            user:user,
+
+            pass:pass
+
+          })
+
         }
+      );
+
+
+    const data =
+      await response.json();
+
+
+    if(data.success){
+
+      message.innerHTML =
+        `
+        <div class="success">
+
+          Login successful ✅
+
+        </div>
+        `;
+
+
+      setTimeout(
+        () => {
+
+          showCalculator();
+
+        },
+        300
+      );
+
+
     }
 
-
-    // P and H given
-    else if(!isNaN(P) && !isNaN(H) && isNaN(B)){
-
-        if(H <= P){
-            valid = false;
-        }else{
-
-            B = Math.sqrt(H*H - P*P);
-
-            steps += `
-            <div class="step">
-            <b>Step 1:</b>
-            <br>
-            B² = H² - P²
-            </div>
-
-            <div class="step">
-            <b>Step 2:</b>
-            <br>
-            B² = ${H}² - ${P}²
-            <br>
-            B² = ${H*H} - ${P*P}
-            <br>
-            B² = ${H*H-P*P}
-            </div>
-
-            <div class="step">
-            <b>Step 3:</b>
-            <br>
-            B = √${cleanNumber(H*H-P*P)}
-            </div>
-            `;
-        }
-    }
-
-
-    // All 3 given
     else{
 
-        let calculatedH = Math.sqrt(B*B + P*P);
-
-        if(Math.abs(calculatedH-H) > 0.01){
-
-            valid = false;
-
-            result.innerHTML = `
-            <div class="error">
-            ❌ Triangle values गलत हैं।
-            <br><br>
-            आपने दिया:
-            <br>
-            B = ${B}
-            <br>
-            P = ${P}
-            <br>
-            H = ${H}
-            <br><br>
-
-            लेकिन:
-            <br>
-            √(B² + P²)
-            =
-            ${cleanNumber(calculatedH)}
-            <br><br>
-
-            इसलिए H = ${H} सही नहीं है।
-            </div>
-            `;
-
-            return;
-        }
-    }
-
-
-    if(!valid){
-
-        result.innerHTML = `
+      message.innerHTML =
+        `
         <div class="error">
-        ❌ ये values एक valid right triangle नहीं बना सकतीं।
-        <br><br>
-        Hypotenuse हमेशा सबसे बड़ी side होनी चाहिए।
+
+          ${data.message}
+
         </div>
         `;
 
-        return;
     }
 
 
-    // ratios
+  }
 
-    let sin = P/H;
-    let cos = B/H;
-    let tan = P/B;
+  catch(error){
 
-    let angle = Math.atan2(P,B) * 180 / Math.PI;
+    console.error(error);
 
+    message.innerHTML =
+      `
+      <div class="error">
 
-    result.innerHTML = `
+        Server से connection नहीं हो पाया।
 
-    ${steps}
+      </div>
+      `;
 
-    <div class="answer">
+  }
 
-        <b>✅ Final Values</b>
-
-        <br><br>
-
-        Base (B) = ${cleanNumber(B)}
-
-        <br>
-
-        Perpendicular (P) = ${cleanNumber(P)}
-
-        <br>
-
-        Hypotenuse (H) = ${cleanNumber(H)}
-
-    </div>
-
-
-    <div class="card">
-
-        <h3>📐 Complete Solution</h3>
-
-        <div class="step">
-        <b>sin θ</b>
-        <br><br>
-        sin θ = P/H
-        <br>
-        = ${cleanNumber(P)} / ${cleanNumber(H)}
-        <br>
-        = ${cleanNumber(sin)}
-        </div>
-
-
-        <div class="step">
-        <b>cos θ</b>
-        <br><br>
-        cos θ = B/H
-        <br>
-        = ${cleanNumber(B)} / ${cleanNumber(H)}
-        <br>
-        = ${cleanNumber(cos)}
-        </div>
-
-
-        <div class="step">
-        <b>tan θ</b>
-        <br><br>
-        tan θ = P/B
-        <br>
-        = ${cleanNumber(P)} / ${cleanNumber(B)}
-        <br>
-        = ${cleanNumber(tan)}
-        </div>
-
-
-        <div class="step">
-        <b>cosec θ</b>
-        <br><br>
-        cosec θ = H/P
-        <br>
-        = ${cleanNumber(H)} / ${cleanNumber(P)}
-        <br>
-        = ${cleanNumber(1/sin)}
-        </div>
-
-
-        <div class="step">
-        <b>sec θ</b>
-        <br><br>
-        sec θ = H/B
-        <br>
-        = ${cleanNumber(H)} / ${cleanNumber(B)}
-        <br>
-        = ${cleanNumber(1/cos)}
-        </div>
-
-
-        <div class="step">
-        <b>cot θ</b>
-        <br><br>
-        cot θ = B/P
-        <br>
-        = ${cleanNumber(B)} / ${cleanNumber(P)}
-        <br>
-        = ${cleanNumber(1/tan)}
-        </div>
-
-
-        <div class="answer">
-        <b>θ = ${cleanNumber(angle)}°</b>
-        </div>
-
-    </div>
-    `;
 }
 
 
-function calculateRatio(){
+// ==========================================
+// SHOW LOGIN
+// ==========================================
 
-    let formula = document.getElementById("formula").value;
+function showLogin(){
 
-    let v1 = parseFloat(document.getElementById("v1").value);
-    let v2 = parseFloat(document.getElementById("v2").value);
-
-    let result = document.getElementById("ratioResult");
-
-    if(isNaN(v1) || isNaN(v2)){
-
-        result.innerHTML = `
-        <div class="error">
-        दोनों values डालें।
-        </div>
-        `;
-
-        return;
-    }
+  document
+    .getElementById("loginCard")
+    .classList
+    .remove("hidden");
 
 
-    if(v2 === 0){
+  document
+    .getElementById("calculatorCard")
+    .classList
+    .add("hidden");
 
-        result.innerHTML = `
-        <div class="error">
-        दूसरी value 0 नहीं हो सकती।
-        </div>
-        `;
-
-        return;
-    }
-
-
-    let answer = v1/v2;
-
-
-    let names = {
-        sin:"sin θ",
-        cos:"cos θ",
-        tan:"tan θ",
-        cosec:"cosec θ",
-        sec:"sec θ",
-        cot:"cot θ"
-    };
-
-
-    result.innerHTML = `
-
-    <div class="step">
-
-    <b>Step 1: Formula</b>
-
-    <br><br>
-
-    ${names[formula]} = पहली value / दूसरी value
-
-    </div>
-
-
-    <div class="step">
-
-    <b>Step 2: Values put करें</b>
-
-    <br><br>
-
-    ${names[formula]} = ${v1} / ${v2}
-
-    </div>
-
-
-    <div class="step">
-
-    <b>Step 3: Calculate</b>
-
-    <br><br>
-
-    ${names[formula]} = ${cleanNumber(answer)}
-
-    </div>
-
-
-    <div class="answer">
-
-    ✅ Answer:
-    <br><br>
-
-    <b>${names[formula]} = ${cleanNumber(answer)}</b>
-
-    </div>
-
-    `;
 }
 
 
-function calculateAngle(){
+// ==========================================
+// SHOW CALCULATOR
+// ==========================================
 
-    let formula = document.getElementById("angleFormula").value;
+function showCalculator(){
 
-    let value = parseFloat(document.getElementById("angleValue").value);
+  document
+    .getElementById("loginCard")
+    .classList
+    .add("hidden");
 
-    let result = document.getElementById("angleResult");
+
+  document
+    .getElementById("calculatorCard")
+    .classList
+    .remove("hidden");
+
+}
 
 
-    if(isNaN(value)){
+// ==========================================
+// LOGOUT
+// ==========================================
 
-        result.innerHTML = `
+async function logout(){
+
+  try{
+
+    await fetch(
+      "/api/logout",
+      {
+
+        method:"POST",
+
+        credentials:"include"
+
+      }
+    );
+
+  }
+
+  catch(error){
+
+    console.error(error);
+
+  }
+
+
+  showLogin();
+
+}
+
+
+// ==========================================
+// CALCULATE
+// ==========================================
+
+async function calculate(){
+
+  const functionName =
+    document
+      .getElementById("functionName")
+      .value;
+
+
+  const angleText =
+    document
+      .getElementById("angle")
+      .value;
+
+
+  const baseText =
+    document
+      .getElementById("base")
+      .value;
+
+
+  const perpendicularText =
+    document
+      .getElementById("perpendicular")
+      .value;
+
+
+  const hypotenuseText =
+    document
+      .getElementById("hypotenuse")
+      .value;
+
+
+  const angle =
+    angleText === ""
+      ? null
+      : Number(angleText);
+
+
+  const base =
+    baseText === ""
+      ? null
+      : Number(baseText);
+
+
+  const perpendicular =
+    perpendicularText === ""
+      ? null
+      : Number(perpendicularText);
+
+
+  const hypotenuse =
+    hypotenuseText === ""
+      ? null
+      : Number(hypotenuseText);
+
+
+  const message =
+    document
+      .getElementById("calcMessage");
+
+
+  const answer =
+    document
+      .getElementById("answer");
+
+
+  const solution =
+    document
+      .getElementById("solution");
+
+
+  message.innerHTML = "";
+
+  answer.innerHTML = "";
+
+  solution.innerHTML = "";
+
+
+  try{
+
+    const response =
+      await fetch(
+        "/api/calculate",
+        {
+
+          method:"POST",
+
+          credentials:"include",
+
+          headers:{
+            "Content-Type":
+              "application/json"
+          },
+
+          body:JSON.stringify({
+
+            functionName:
+              functionName,
+
+            angle:
+              angle,
+
+            base:
+              base,
+
+            perpendicular:
+              perpendicular,
+
+            hypotenuse:
+              hypotenuse
+
+          })
+
+        }
+      );
+
+
+    const data =
+      await response.json();
+
+
+    // ===============================
+    // SESSION EXPIRED
+    // ===============================
+
+    if(response.status === 401){
+
+      showLogin();
+
+      message.innerHTML =
+        `
         <div class="error">
-        Ratio value डालें।
+
+          Session समाप्त हो गया।
+          फिर से Login करें।
+
         </div>
         `;
 
-        return;
+      return;
+
     }
 
 
-    let angle;
+    // ===============================
+    // CALCULATION ERROR
+    // ===============================
+
+    if(!data.success){
+
+      message.innerHTML =
+        `
+        <div class="error">
+
+          ${data.message}
+
+        </div>
+        `;
+
+      return;
+
+    }
 
 
-    if(formula === "sin"){
+    // ===============================
+    // ANSWER
+    // ===============================
 
-        if(value < -1 || value > 1){
+    answer.innerHTML =
+      `
+      Answer:
+      ${data.result}
+      `;
 
-            result.innerHTML = `
-            <div class="error">
-            sin θ की value -1 और 1 के बीच होनी चाहिए।
-            </div>
-            `;
 
-            return;
+    // ===============================
+    // FULL SOLUTION
+    // ===============================
+
+    let text = "";
+
+
+    data.steps.forEach(
+      (step, index) => {
+
+        if(step === ""){
+
+          text += "\n";
+
         }
 
-        angle = Math.asin(value) * 180 / Math.PI;
-    }
+        else{
 
+          text +=
+            `${index + 1}. ${step}\n`;
 
-    if(formula === "cos"){
-
-        if(value < -1 || value > 1){
-
-            result.innerHTML = `
-            <div class="error">
-            cos θ की value -1 और 1 के बीच होनी चाहिए।
-            </div>
-            `;
-
-            return;
         }
 
-        angle = Math.acos(value) * 180 / Math.PI;
-    }
+      }
+    );
 
 
-    if(formula === "tan"){
+    solution.innerHTML =
+      `
+      <b>📝 पूरा Step-by-Step Solution:</b>
 
-        angle = Math.atan(value) * 180 / Math.PI;
-    }
+      \n\n${text}
+      `;
 
-
-    result.innerHTML = `
-
-    <div class="step">
-
-    <b>Formula:</b>
-
-    <br><br>
-
-    θ = inverse ${formula} (${value})
-
-    </div>
+  }
 
 
-    <div class="answer">
+  catch(error){
 
-    🎯
+    console.error(error);
 
-    <br><br>
+    message.innerHTML =
+      `
+      <div class="error">
 
-    <b>θ = ${cleanNumber(angle)}°</b>
+        Calculation में error आया।
 
-    </div>
+      </div>
+      `;
 
-    `;
+  }
+
 }
+
+
+// ==========================================
+// START
+// ==========================================
+
+checkLogin();
+
 
 </script>
 
 </body>
+
     </html>
