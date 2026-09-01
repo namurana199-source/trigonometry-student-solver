@@ -1,634 +1,799 @@
-require("dotenv").config();
-
 const express = require("express");
 const session = require("express-session");
-const bcrypt = require("bcryptjs");
 const path = require("path");
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
 
-/*
-====================================================
-IN-MEMORY USERS
-====================================================
+const PORT = process.env.PORT || 3000;
 
-इस version में database नहीं है।
+// Render / HTTPS support
+app.set("trust proxy", 1);
 
-ध्यान:
-Server restart होने पर registered users
-और passwords हट जाएंगे।
-
-अगर बाद में permanent login चाहिए,
-तब database जोड़ सकते हैं।
-====================================================
-*/
-
-const users = new Map();
-
-let nextUserId = 1;
-
-
-/*
-====================================================
-MIDDLEWARE
-====================================================
-*/
+// ===============================
+// MIDDLEWARE
+// ===============================
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// ===============================
+// SESSION
+// ===============================
 
 app.use(
-    session({
-        secret:
-            process.env.SESSION_SECRET ||
-            "change-this-secret-in-production",
+  session({
+    secret:
+      process.env.SESSION_SECRET ||
+      "trigonometry-student-solver-secret-2026",
 
-        resave: false,
+    resave: false,
 
-        saveUninitialized: false,
+    saveUninitialized: false,
 
-        cookie: {
-            httpOnly: true,
+    cookie: {
+      httpOnly: true,
 
-            sameSite: "lax",
+      secure: "auto",
 
-            secure:
-                process.env.NODE_ENV === "production",
+      sameSite: "lax",
 
-            maxAge:
-                1000 *
-                60 *
-                60 *
-                24 *
-                7
-        }
-    })
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    }
+  })
 );
 
-
-/*
-====================================================
-STATIC WEBSITE
-====================================================
-*/
+// ===============================
+// STATIC FILES
+// ===============================
 
 app.use(
-    express.static(
-        path.join(__dirname, "public")
-    )
+  express.static(
+    path.join(__dirname, "public")
+  )
 );
 
+// ===============================
+// LOGIN
+// ===============================
 
-/*
-====================================================
-HELPERS
-====================================================
-*/
+app.post("/api/login", (req, res) => {
 
-function getUser(userId) {
+  const correctUsername =
+    process.env.LOGIN_USERNAME || "student";
 
-    for (const user of users.values()) {
+  const correctPassword =
+    process.env.LOGIN_PASSWORD || "1234";
 
-        if (user.id === userId) {
+  const username = req.body.user;
+  const password = req.body.pass;
 
-            return {
-                id: user.id,
-                email: user.email,
-                created_at: user.created_at
-            };
-        }
+  if (
+    username === correctUsername &&
+    password === correctPassword
+  ) {
+
+    req.session.loggedIn = true;
+
+    req.session.username = username;
+
+    req.session.save((error) => {
+
+      if (error) {
+
+        console.error(
+          "Session save error:",
+          error
+        );
+
+        return res.status(500).json({
+          success: false,
+          message: "Session save failed"
+        });
+      }
+
+      return res.json({
+        success: true,
+        message: "Login successful"
+      });
+
+    });
+
+  } else {
+
+    return res.status(401).json({
+      success: false,
+      message: "Wrong username or password"
+    });
+
+  }
+
+});
+
+// ===============================
+// CHECK LOGIN
+// ===============================
+
+app.get("/api/me", (req, res) => {
+
+  if (
+    req.session &&
+    req.session.loggedIn === true
+  ) {
+
+    return res.json({
+      loggedIn: true,
+      username: req.session.username
+    });
+
+  }
+
+  return res.json({
+    loggedIn: false
+  });
+
+});
+
+// ===============================
+// LOGOUT
+// ===============================
+
+app.post("/api/logout", (req, res) => {
+
+  req.session.destroy((error) => {
+
+    if (error) {
+
+      console.error(
+        "Logout error:",
+        error
+      );
+
+      return res.status(500).json({
+        success: false
+      });
+
     }
 
-    return null;
-}
+    res.clearCookie("connect.sid");
 
+    return res.json({
+      success: true
+    });
+
+  });
+
+});
+
+// ===============================
+// LOGIN CHECK MIDDLEWARE
+// ===============================
 
 function requireLogin(req, res, next) {
 
-    if (!req.session.userId) {
+  if (
+    req.session &&
+    req.session.loggedIn === true
+  ) {
 
-        return res.status(401).json({
-            success: false,
-            message: "Please login first"
-        });
-    }
+    return next();
 
-    next();
+  }
+
+  return res.status(401).json({
+    success: false,
+    message: "Please login first"
+  });
+
 }
 
-
-/*
-====================================================
-REGISTER
-====================================================
-*/
+// ===============================
+// TRIGONOMETRY CALCULATOR
+// ===============================
 
 app.post(
-    "/api/register",
-    async (req, res) => {
+  "/api/calculate",
+  requireLogin,
+  (req, res) => {
 
-        try {
+    let {
+      angle,
+      base,
+      perpendicular,
+      hypotenuse,
+      functionName
+    } = req.body;
 
-            const email =
-                String(
-                    req.body.email || ""
-                )
-                .trim()
-                .toLowerCase();
+    angle =
+      angle === null ||
+      angle === "" ||
+      angle === undefined
+        ? null
+        : Number(angle);
 
-            const password =
-                String(
-                    req.body.password || ""
-                );
+    base =
+      base === null ||
+      base === "" ||
+      base === undefined
+        ? null
+        : Number(base);
 
+    perpendicular =
+      perpendicular === null ||
+      perpendicular === "" ||
+      perpendicular === undefined
+        ? null
+        : Number(perpendicular);
 
-            if (
-                !email ||
-                !email.includes("@")
-            ) {
+    hypotenuse =
+      hypotenuse === null ||
+      hypotenuse === "" ||
+      hypotenuse === undefined
+        ? null
+        : Number(hypotenuse);
 
-                return res.status(400).json({
+    // ===============================
+    // BASIC VALIDATION
+    // ===============================
 
-                    success: false,
+    if (
+      angle !== null &&
+      (!Number.isFinite(angle) ||
+        angle <= 0 ||
+        angle >= 90)
+    ) {
 
-                    message:
-                        "Valid email डालें"
-                });
-            }
+      return res.status(400).json({
+        success: false,
+        message:
+          "Angle 0° से ज्यादा और 90° से कम होना चाहिए।"
+      });
 
-
-            if (password.length < 8) {
-
-                return res.status(400).json({
-
-                    success: false,
-
-                    message:
-                        "Password कम से कम 8 characters का होना चाहिए"
-                });
-            }
-
-
-            if (users.has(email)) {
-
-                return res.status(409).json({
-
-                    success: false,
-
-                    message:
-                        "यह email पहले से registered है"
-                });
-            }
-
-
-            const passwordHash =
-                await bcrypt.hash(
-                    password,
-                    12
-                );
-
-
-            const user = {
-
-                id: nextUserId++,
-
-                email: email,
-
-                password_hash:
-                    passwordHash,
-
-                created_at:
-                    new Date().toISOString()
-            };
-
-
-            users.set(
-                email,
-                user
-            );
-
-
-            req.session.userId =
-                user.id;
-
-
-            res.json({
-
-                success: true,
-
-                user:
-                    getUser(user.id)
-            });
-
-
-        } catch (error) {
-
-            console.error(
-                "Register error:",
-                error
-            );
-
-            res.status(500).json({
-
-                success: false,
-
-                message:
-                    "Registration failed"
-            });
-        }
     }
-);
 
+    const hasBase =
+      Number.isFinite(base) && base > 0;
 
-/*
-====================================================
-LOGIN
-====================================================
-*/
+    const hasPerpendicular =
+      Number.isFinite(perpendicular) &&
+      perpendicular > 0;
 
-app.post(
-    "/api/login",
-    async (req, res) => {
+    const hasHypotenuse =
+      Number.isFinite(hypotenuse) &&
+      hypotenuse > 0;
 
-        try {
+    const hasAngle =
+      Number.isFinite(angle) && angle > 0;
 
-            const email =
-                String(
-                    req.body.email || ""
-                )
-                .trim()
-                .toLowerCase();
+    const steps = [];
 
-            const password =
-                String(
-                    req.body.password || ""
-                );
+    let result = null;
 
+    // ===============================
+    // ANGLE CALCULATION
+    // ===============================
 
-            const user =
-                users.get(email);
+    if (hasAngle) {
 
+      const radians =
+        angle * Math.PI / 180;
 
-            if (!user) {
+      if (functionName === "sin") {
 
-                return res.status(401).json({
+        result = Math.sin(radians);
 
-                    success: false,
-
-                    message:
-                        "Email या password गलत है"
-                });
-            }
-
-
-            const valid =
-                await bcrypt.compare(
-                    password,
-                    user.password_hash
-                );
-
-
-            if (!valid) {
-
-                return res.status(401).json({
-
-                    success: false,
-
-                    message:
-                        "Email या password गलत है"
-                });
-            }
-
-
-            req.session.userId =
-                user.id;
-
-
-            res.json({
-
-                success: true,
-
-                user:
-                    getUser(user.id)
-            });
-
-
-        } catch (error) {
-
-            console.error(
-                "Login error:",
-                error
-            );
-
-            res.status(500).json({
-
-                success: false,
-
-                message:
-                    "Login failed"
-            });
-        }
-    }
-);
-
-
-/*
-====================================================
-LOGOUT
-====================================================
-*/
-
-app.post(
-    "/api/logout",
-    (req, res) => {
-
-        req.session.destroy(
-            () => {
-
-                res.json({
-                    success: true
-                });
-
-            }
+        steps.push(
+          `दिया गया Angle A = ${angle}°`
         );
-    }
-);
 
-
-/*
-====================================================
-CURRENT USER
-====================================================
-*/
-
-app.get(
-    "/api/me",
-    requireLogin,
-    (req, res) => {
-
-        const user =
-            getUser(
-                req.session.userId
-            );
-
-
-        if (!user) {
-
-            return res.status(401).json({
-
-                success: false,
-
-                message:
-                    "User not found"
-            });
-        }
-
-
-        res.json({
-
-            success: true,
-
-            user: user
-        });
-    }
-);
-
-
-/*
-====================================================
-UNLIMITED TRIGONOMETRY CALCULATOR
-====================================================
-
-कोई credit limit नहीं।
-कोई payment नहीं।
-कोई database नहीं।
-====================================================
-*/
-
-app.post(
-    "/api/calculate",
-    requireLogin,
-    (req, res) => {
-
-        try {
-
-            const func =
-                String(
-                    req.body.function || ""
-                );
-
-
-            const angle =
-                Number(
-                    req.body.angle
-                );
-
-
-            const allowedFunctions = [
-
-                "sin",
-                "cos",
-                "tan",
-                "cot",
-                "sec",
-                "cosec"
-
-            ];
-
-
-            if (
-                !allowedFunctions.includes(func)
-            ) {
-
-                return res.status(400).json({
-
-                    success: false,
-
-                    message:
-                        "Invalid function"
-                });
-            }
-
-
-            if (
-                !Number.isFinite(angle)
-            ) {
-
-                return res.status(400).json({
-
-                    success: false,
-
-                    message:
-                        "Invalid angle"
-                });
-            }
-
-
-            const radians =
-                angle *
-                Math.PI /
-                180;
-
-
-            let value;
-
-
-            switch (func) {
-
-                case "sin":
-
-                    value =
-                        Math.sin(radians);
-
-                    break;
-
-
-                case "cos":
-
-                    value =
-                        Math.cos(radians);
-
-                    break;
-
-
-                case "tan":
-
-                    value =
-                        Math.tan(radians);
-
-                    break;
-
-
-                case "cot":
-
-                    value =
-                        1 /
-                        Math.tan(radians);
-
-                    break;
-
-
-                case "sec":
-
-                    value =
-                        1 /
-                        Math.cos(radians);
-
-                    break;
-
-
-                case "cosec":
-
-                    value =
-                        1 /
-                        Math.sin(radians);
-
-                    break;
-            }
-
-
-            /*
-            Very large/undefined values
-            */
-
-            if (
-                !Number.isFinite(value)
-            ) {
-
-                return res.json({
-
-                    success: true,
-
-                    result: null,
-
-                    message:
-                        "Result undefined"
-                });
-            }
-
-
-            res.json({
-
-                success: true,
-
-                result:
-                    Number(
-                        value.toFixed(10)
-                    ),
-
-                unlimited: true
-            });
-
-
-        } catch (error) {
-
-            console.error(
-                "Calculation error:",
-                error
-            );
-
-            res.status(500).json({
-
-                success: false,
-
-                message:
-                    "Calculation failed"
-            });
-        }
-    }
-);
-
-
-/*
-====================================================
-WEBSITE
-====================================================
-*/
-
-app.get(
-    "*",
-    (req, res) => {
-
-        res.sendFile(
-            path.join(
-                __dirname,
-                "public",
-                "index.html"
-            )
+        steps.push(
+          `Formula: sin A = P / H`
         );
+
+        steps.push(
+          `sin ${angle}° = ${result.toFixed(6)}`
+        );
+
+        if (hasHypotenuse) {
+
+          const p =
+            hypotenuse * result;
+
+          steps.push(
+            `P = H × sin A`
+          );
+
+          steps.push(
+            `P = ${hypotenuse} × ${result.toFixed(6)}`
+          );
+
+          steps.push(
+            `P = ${p.toFixed(4)}`
+          );
+
+        }
+
+        if (hasPerpendicular) {
+
+          const h =
+            perpendicular / result;
+
+          steps.push(
+            `H = P / sin A`
+          );
+
+          steps.push(
+            `H = ${perpendicular} / ${result.toFixed(6)}`
+          );
+
+          steps.push(
+            `H = ${h.toFixed(4)}`
+          );
+
+        }
+
+      }
+
+      else if (functionName === "cos") {
+
+        result = Math.cos(radians);
+
+        steps.push(
+          `दिया गया Angle A = ${angle}°`
+        );
+
+        steps.push(
+          `Formula: cos A = B / H`
+        );
+
+        steps.push(
+          `cos ${angle}° = ${result.toFixed(6)}`
+        );
+
+        if (hasHypotenuse) {
+
+          const b =
+            hypotenuse * result;
+
+          steps.push(
+            `B = H × cos A`
+          );
+
+          steps.push(
+            `B = ${hypotenuse} × ${result.toFixed(6)}`
+          );
+
+          steps.push(
+            `B = ${b.toFixed(4)}`
+          );
+
+        }
+
+        if (hasBase) {
+
+          const h =
+            base / result;
+
+          steps.push(
+            `H = B / cos A`
+          );
+
+          steps.push(
+            `H = ${base} / ${result.toFixed(6)}`
+          );
+
+          steps.push(
+            `H = ${h.toFixed(4)}`
+          );
+
+        }
+
+      }
+
+      else if (functionName === "tan") {
+
+        result = Math.tan(radians);
+
+        steps.push(
+          `दिया गया Angle A = ${angle}°`
+        );
+
+        steps.push(
+          `Formula: tan A = P / B`
+        );
+
+        steps.push(
+          `tan ${angle}° = ${result.toFixed(6)}`
+        );
+
+        if (hasBase) {
+
+          const p =
+            base * result;
+
+          steps.push(
+            `P = B × tan A`
+          );
+
+          steps.push(
+            `P = ${base} × ${result.toFixed(6)}`
+          );
+
+          steps.push(
+            `P = ${p.toFixed(4)}`
+          );
+
+        }
+
+        if (hasPerpendicular) {
+
+          const b =
+            perpendicular / result;
+
+          steps.push(
+            `B = P / tan A`
+          );
+
+          steps.push(
+            `B = ${perpendicular} / ${result.toFixed(6)}`
+          );
+
+          steps.push(
+            `B = ${b.toFixed(4)}`
+          );
+
+        }
+
+      }
+
     }
+
+    // ===============================
+    // ALL 3 SIDES
+    // ===============================
+
+    else if (
+      hasBase &&
+      hasPerpendicular &&
+      hasHypotenuse
+    ) {
+
+      const sinValue =
+        perpendicular / hypotenuse;
+
+      const cosValue =
+        base / hypotenuse;
+
+      const tanValue =
+        perpendicular / base;
+
+      steps.push(
+        `Base B = ${base}`
+      );
+
+      steps.push(
+        `Perpendicular P = ${perpendicular}`
+      );
+
+      steps.push(
+        `Hypotenuse H = ${hypotenuse}`
+      );
+
+      steps.push("");
+
+      // SIN
+
+      steps.push(
+        `sin A = P / H`
+      );
+
+      steps.push(
+        `sin A = ${perpendicular} / ${hypotenuse}`
+      );
+
+      steps.push(
+        `sin A = ${sinValue.toFixed(6)}`
+      );
+
+      steps.push("");
+
+      // COS
+
+      steps.push(
+        `cos A = B / H`
+      );
+
+      steps.push(
+        `cos A = ${base} / ${hypotenuse}`
+      );
+
+      steps.push(
+        `cos A = ${cosValue.toFixed(6)}`
+      );
+
+      steps.push("");
+
+      // TAN
+
+      steps.push(
+        `tan A = P / B`
+      );
+
+      steps.push(
+        `tan A = ${perpendicular} / ${base}`
+      );
+
+      steps.push(
+        `tan A = ${tanValue.toFixed(6)}`
+      );
+
+      steps.push("");
+
+      // ANGLE
+
+      const angleFromSin =
+        Math.asin(
+          Math.min(
+            1,
+            Math.max(0, sinValue)
+          )
+        ) *
+        180 /
+        Math.PI;
+
+      steps.push(
+        `A = sin⁻¹(P / H)`
+      );
+
+      steps.push(
+        `A = sin⁻¹(${sinValue.toFixed(6)})`
+      );
+
+      steps.push(
+        `A ≈ ${angleFromSin.toFixed(4)}°`
+      );
+
+      if (functionName === "sin") {
+        result = sinValue;
+      }
+
+      else if (functionName === "cos") {
+        result = cosValue;
+      }
+
+      else if (functionName === "tan") {
+        result = tanValue;
+      }
+
+    }
+
+    // ===============================
+    // P + H
+    // ===============================
+
+    else if (
+      hasPerpendicular &&
+      hasHypotenuse
+    ) {
+
+      result =
+        perpendicular / hypotenuse;
+
+      steps.push(
+        `P = ${perpendicular}`
+      );
+
+      steps.push(
+        `H = ${hypotenuse}`
+      );
+
+      steps.push("");
+
+      steps.push(
+        `sin A = P / H`
+      );
+
+      steps.push(
+        `sin A = ${perpendicular} / ${hypotenuse}`
+      );
+
+      steps.push(
+        `sin A = ${result.toFixed(6)}`
+      );
+
+      const a =
+        Math.asin(
+          Math.min(1, result)
+        ) *
+        180 /
+        Math.PI;
+
+      steps.push("");
+
+      steps.push(
+        `A = sin⁻¹(${result.toFixed(6)})`
+      );
+
+      steps.push(
+        `A ≈ ${a.toFixed(4)}°`
+      );
+
+    }
+
+    // ===============================
+    // B + H
+    // ===============================
+
+    else if (
+      hasBase &&
+      hasHypotenuse
+    ) {
+
+      result =
+        base / hypotenuse;
+
+      steps.push(
+        `B = ${base}`
+      );
+
+      steps.push(
+        `H = ${hypotenuse}`
+      );
+
+      steps.push("");
+
+      steps.push(
+        `cos A = B / H`
+      );
+
+      steps.push(
+        `cos A = ${base} / ${hypotenuse}`
+      );
+
+      steps.push(
+        `cos A = ${result.toFixed(6)}`
+      );
+
+      const a =
+        Math.acos(
+          Math.min(1, result)
+        ) *
+        180 /
+        Math.PI;
+
+      steps.push("");
+
+      steps.push(
+        `A = cos⁻¹(${result.toFixed(6)})`
+      );
+
+      steps.push(
+        `A ≈ ${a.toFixed(4)}°`
+      );
+
+    }
+
+    // ===============================
+    // P + B
+    // ===============================
+
+    else if (
+      hasPerpendicular &&
+      hasBase
+    ) {
+
+      result =
+        perpendicular / base;
+
+      steps.push(
+        `P = ${perpendicular}`
+      );
+
+      steps.push(
+        `B = ${base}`
+      );
+
+      steps.push("");
+
+      steps.push(
+        `tan A = P / B`
+      );
+
+      steps.push(
+        `tan A = ${perpendicular} / ${base}`
+      );
+
+      steps.push(
+        `tan A = ${result.toFixed(6)}`
+      );
+
+      const a =
+        Math.atan(result) *
+        180 /
+        Math.PI;
+
+      steps.push("");
+
+      steps.push(
+        `A = tan⁻¹(${result.toFixed(6)})`
+      );
+
+      steps.push(
+        `A ≈ ${a.toFixed(4)}°`
+      );
+
+    }
+
+    // ===============================
+    // NOTHING
+    // ===============================
+
+    else {
+
+      return res.status(400).json({
+        success: false,
+        message:
+          "कम से कम Angle या दो sides डालें।"
+      });
+
+    }
+
+    // ===============================
+    // FINAL RESPONSE
+    // ===============================
+
+    if (
+      result === null ||
+      !Number.isFinite(result)
+    ) {
+
+      return res.status(400).json({
+        success: false,
+        message:
+          "Calculation नहीं हो पाई। Values check करें।"
+      });
+
+    }
+
+    return res.json({
+      success: true,
+      function: functionName,
+      result: Number(
+        result.toFixed(6)
+      ),
+      steps: steps
+    });
+
+  }
 );
 
+// ===============================
+// SEND WEBSITE
+// ===============================
 
-/*
-====================================================
-START SERVER
-====================================================
-*/
+app.get("*", (req, res) => {
+
+  res.sendFile(
+    path.join(
+      __dirname,
+      "public",
+      "index.html"
+    )
+  );
+
+});
+
+// ===============================
+// START SERVER
+// ===============================
 
 app.listen(
-    PORT,
-    "0.0.0.0",
-    () => {
+  PORT,
+  "0.0.0.0",
+  () => {
 
-        console.log(
-            "======================================"
-        );
+    console.log(
+      `Server running on port ${PORT}`
+    );
 
-        console.log(
-            "Trigonometry Student Solver"
-        );
-
-        console.log(
-            `Server running on port ${PORT}`
-        );
-
-        console.log(
-            "Unlimited calculations enabled"
-        );
-
-        console.log(
-            "======================================"
-        );
-    }
+  }
 );
